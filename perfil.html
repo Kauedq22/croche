@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Meu Perfil - Crochê & Arte</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: { extend: { colors: { "primary":"#e64c73","sage":"#8ba88e","sage-light":"#f1f5f2","background-light":"#f8f6f6","background-dark":"#211115","surface-light":"#ffffff","surface-dark":"#2d1b20","text-main":"#171113","text-muted":"#87646d","accent-rose":"#fce7ea","accent-mint":"#e6f5f0","accent-cream":"#fff9e6","accent-grey":"#e5e7eb","accent-blue":"#f0f4f9" }, fontFamily:{"display":["Plus Jakarta Sans","sans-serif"]}, borderRadius:{"DEFAULT":"0.5rem","lg":"1rem","xl":"1.5rem","full":"9999px"} } } }
+</script>
+<style>
+    body{font-family:'Plus Jakarta Sans',sans-serif;min-height:100dvh}.pb-safe-area{padding-bottom:env(safe-area-inset-bottom,20px)}.hide-scrollbar::-webkit-scrollbar{display:none}.hide-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+    .card-shadow { box-shadow: 0 4px 20px -2px rgba(230, 76, 115, 0.05); }
+    .toast{position:fixed;top:80px;right:20px;z-index:9999;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;transform:translateX(120%);transition:transform .3s ease;max-width:320px}.toast.show{transform:translateX(0)}.toast-success{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}.toast-error{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}.toast-info{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
+</style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text-main dark:text-slate-100 flex flex-col font-display antialiased selection:bg-primary selection:text-white">
+<div id="toast-container"></div>
+
+<!-- Not logged in -->
+<div id="login-prompt" class="hidden flex-1 flex flex-col">
+    <header class="sticky top-0 z-50 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md px-6 py-4 flex items-center justify-between border-b border-primary/5">
+        <a href="index.html" class="text-text-main dark:text-white"><span class="material-symbols-outlined !text-[24px]">arrow_back_ios_new</span></a>
+        <h1 class="text-base font-bold tracking-tight text-text-main dark:text-white">Meu Perfil</h1>
+        <div class="w-6"></div>
+    </header>
+    <div class="flex-1 flex flex-col items-center justify-center py-20 text-center px-6">
+        <div class="h-20 w-20 rounded-full bg-accent-rose flex items-center justify-center border-2 border-white shadow-sm mb-4">
+            <span class="material-symbols-outlined text-primary !text-[40px] opacity-40">person</span>
+        </div>
+        <h3 class="text-lg font-bold text-text-main dark:text-white mb-2">Faça login para ver seu perfil</h3>
+        <p class="text-sm text-text-muted mb-6">Entre ou crie uma conta para acompanhar seus pedidos</p>
+        <a href="login.html" class="inline-flex h-12 items-center justify-center rounded-full bg-primary px-8 text-sm font-bold text-white">Entrar</a>
+    </div>
+</div>
+
+<!-- Logged in content -->
+<div id="profile-content" class="hidden flex-1 flex flex-col">
+    <header class="sticky top-0 z-50 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md px-6 py-4 flex items-center justify-between border-b border-primary/5">
+        <a href="index.html" class="text-text-main dark:text-white"><span class="material-symbols-outlined !text-[24px]">arrow_back_ios_new</span></a>
+        <h1 class="text-base font-bold tracking-tight text-text-main dark:text-white">Meu Perfil</h1>
+        <div class="w-6"></div>
+    </header>
+
+    <main class="flex-1 flex flex-col pb-[100px]">
+        <!-- Profile Info -->
+        <section class="px-6 pt-8 pb-6">
+            <div class="flex items-center gap-5">
+                <div class="relative">
+                    <div class="h-20 w-20 rounded-full bg-accent-rose flex items-center justify-center border-2 border-white shadow-sm overflow-hidden">
+                        <span class="material-symbols-outlined text-primary !text-[40px] opacity-40">person</span>
+                    </div>
+                </div>
+                <div>
+                    <h2 id="user-name" class="text-2xl font-extrabold text-text-main dark:text-white"></h2>
+                    <p id="user-since" class="text-sm text-text-muted font-medium"></p>
+                    <div class="mt-1 flex items-center gap-2">
+                        <span class="inline-flex h-2 w-2 rounded-full bg-green-500"></span>
+                        <span class="text-xs font-semibold text-green-600 uppercase tracking-wider">Conta Ativa</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Menu Options -->
+        <section class="px-6 grid grid-cols-1 gap-4">
+            <!-- Meus Pedidos -->
+            <a href="#orders-section" onclick="scrollToOrders()" class="flex items-center gap-4 p-5 rounded-xl bg-white dark:bg-surface-dark card-shadow border border-primary/5 text-left active:scale-[0.98] transition-transform">
+                <div class="h-12 w-12 rounded-lg bg-accent-rose flex items-center justify-center text-primary">
+                    <span class="material-symbols-outlined !text-[28px]">shopping_bag</span>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-bold text-text-main dark:text-white">Meus Pedidos</h3>
+                    <p id="orders-subtitle" class="text-xs text-text-muted">Nenhum pedido em andamento</p>
+                </div>
+                <span class="material-symbols-outlined text-text-muted/40">chevron_right</span>
+            </a>
+
+            <!-- Lista de Desejos -->
+            <div>
+                <button onclick="document.getElementById('wishlist-panel').classList.toggle('hidden')" class="w-full flex items-center gap-4 p-5 rounded-xl bg-white dark:bg-surface-dark card-shadow border border-primary/5 text-left active:scale-[0.98] transition-transform">
+                    <div class="h-12 w-12 rounded-lg bg-accent-mint flex items-center justify-center text-teal-600">
+                        <span class="material-symbols-outlined !text-[28px]">favorite</span>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-bold text-text-main dark:text-white">Lista de Desejos</h3>
+                        <p id="wishlist-subtitle" class="text-xs text-text-muted">0 itens salvos</p>
+                    </div>
+                    <span class="material-symbols-outlined text-text-muted/40">chevron_right</span>
+                </button>
+
+                <div id="wishlist-panel" class="hidden mt-3 space-y-3"></div>
+            </div>
+
+            <!-- Endereços -->
+            <div class="flex items-center gap-4 p-5 rounded-xl bg-white dark:bg-surface-dark card-shadow border border-primary/5 text-left">
+                <div class="h-12 w-12 rounded-lg bg-accent-cream flex items-center justify-center text-amber-600">
+                    <span class="material-symbols-outlined !text-[28px]">location_on</span>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-bold text-text-main dark:text-white">Endereços</h3>
+                    <p id="address-text" class="text-xs text-text-muted">Nenhum endereço cadastrado</p>
+                </div>
+                <span class="material-symbols-outlined text-text-muted/40">chevron_right</span>
+            </div>
+
+            <!-- Email -->
+            <div class="flex items-center gap-4 p-5 rounded-xl bg-white dark:bg-surface-dark card-shadow border border-primary/5 text-left">
+                <div class="h-12 w-12 rounded-lg bg-accent-blue flex items-center justify-center text-blue-600">
+                    <span class="material-symbols-outlined !text-[28px]">mail</span>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-bold text-text-main dark:text-white">Email</h3>
+                    <p id="user-email" class="text-xs text-text-muted"></p>
+                </div>
+                <span class="material-symbols-outlined text-text-muted/40">chevron_right</span>
+            </div>
+        </section>
+
+        <!-- Orders History -->
+        <section id="orders-section" class="px-6 mt-8">
+            <h4 class="text-xs font-bold text-text-muted uppercase tracking-[0.2em] mb-4">Histórico de Pedidos</h4>
+            <div id="orders-list" class="space-y-3"></div>
+            <div id="orders-empty" class="hidden text-center py-6">
+                <span class="material-symbols-outlined text-4xl text-text-muted/20 mb-2">receipt_long</span>
+                <p class="text-xs text-text-muted">Nenhum pedido realizado ainda</p>
+            </div>
+        </section>
+
+        <!-- Support -->
+        <section class="px-6 mt-8">
+            <h4 class="text-xs font-bold text-text-muted uppercase tracking-[0.2em] mb-4">Suporte &amp; Ajuda</h4>
+            <div class="space-y-3">
+                <a class="flex items-center justify-between p-4 rounded-xl bg-accent-rose/30 border border-primary/5" href="#">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-primary !text-[20px]">help_center</span>
+                        <span class="text-sm font-semibold text-text-main">Centro de Ajuda</span>
+                    </div>
+                </a>
+                <a class="flex items-center justify-between p-4 rounded-xl bg-accent-rose/30 border border-primary/5" href="https://wa.me/351937634985" target="_blank" rel="noopener noreferrer">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-primary !text-[20px]">chat</span>
+                        <span class="text-sm font-semibold text-text-main">Falar com Atendente</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Logout -->
+        <section class="px-6 mt-10">
+            <button onclick="handleLogout()" class="block w-full py-4 rounded-xl border-2 border-primary/10 text-primary font-bold text-sm transition-colors hover:bg-primary/5 active:scale-95 text-center">
+                Sair da Conta
+            </button>
+        </section>
+    </main>
+</div>
+
+<nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-50 border-t border-primary/10 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-md pb-safe-area shadow-[0_-5px_20px_rgba(0,0,0,0.03)]"></nav>
+
+<script src="js/store.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    renderNav('profile');
+    updateCartBadge(Store.getCartCount());
+
+    var user = Store.getCurrentUser();
+    if (!user) {
+        document.getElementById('login-prompt').classList.remove('hidden');
+        document.getElementById('profile-content').classList.add('hidden');
+        return;
+    }
+    document.getElementById('login-prompt').classList.add('hidden');
+    document.getElementById('profile-content').classList.remove('hidden');
+
+    // User info
+    document.getElementById('user-name').textContent = user.name;
+    document.getElementById('user-email').textContent = user.email;
+
+    // "Cliente desde" date
+    var months = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    var created = new Date(user.created_at);
+    document.getElementById('user-since').textContent = 'Cliente desde ' + months[created.getMonth()] + ' ' + created.getFullYear();
+
+    // Address
+    if (user.addresses && user.addresses.length > 0) {
+        var addr = user.addresses.find(function(a) { return a.is_default; }) || user.addresses[0];
+        document.getElementById('address-text').textContent = addr.street + ' - ' + addr.city;
+    }
+
+    // Render sections
+    renderOrders();
+    renderWishlist();
+});
+
+function renderOrders() {
+    var orders = Store.getOrders();
+    var list = document.getElementById('orders-list');
+    var empty = document.getElementById('orders-empty');
+    var section = document.getElementById('orders-section');
+
+    // Subtitle count
+    var pendingCount = orders.filter(function(o) { return o.status === 'Pendente' || o.status === 'processando'; }).length;
+    var subtitle = document.getElementById('orders-subtitle');
+    if (pendingCount > 0) {
+        subtitle.textContent = pendingCount + ' pedido' + (pendingCount > 1 ? 's' : '') + ' em processamento';
+    } else {
+        subtitle.textContent = 'Nenhum pedido em andamento';
+    }
+
+    if (!orders.length) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+    }
+    empty.classList.add('hidden');
+
+    var html = '';
+    var displayed = orders.slice(0, 5);
+    displayed.forEach(function(order) {
+        var date = new Date(order.date);
+        var dateStr = ('0' + date.getDate()).slice(-2) + '/' + ('0' + (date.getMonth()+1)).slice(-2) + '/' + date.getFullYear() + ' ' + ('0' + date.getHours()).slice(-2) + ':' + ('0' + date.getMinutes()).slice(-2);
+        var itemCount = order.items ? order.items.length : 0;
+
+        var statusClass = 'bg-amber-100 text-amber-700';
+        if (order.status === 'enviado' || order.status === 'Enviado') statusClass = 'bg-blue-100 text-blue-700';
+        else if (order.status === 'entregue' || order.status === 'Entregue') statusClass = 'bg-green-100 text-green-700';
+        else if (order.status === 'cancelado' || order.status === 'Cancelado') statusClass = 'bg-red-100 text-red-700';
+
+        html += '<div class="p-4 rounded-xl bg-white dark:bg-surface-dark border border-primary/5 card-shadow">';
+        html += '<div class="flex justify-between items-start mb-2">';
+        html += '<div><span class="text-xs font-bold text-text-main dark:text-white">Pedido #' + order.id + '</span>';
+        html += '<p class="text-[10px] text-text-muted">' + dateStr + '</p></div>';
+        html += '<span class="text-[10px] font-bold uppercase px-2 py-1 rounded-full ' + statusClass + '">' + order.status + '</span></div>';
+        html += '<div class="flex justify-between items-end">';
+        html += '<p class="text-[10px] text-text-muted">' + itemCount + ' ' + (itemCount === 1 ? 'item' : 'itens') + '</p>';
+        html += '<span class="text-sm font-extrabold text-primary">€ ' + order.total.toFixed(2) + '</span>';
+        html += '</div></div>';
+    });
+    list.innerHTML = html;
+}
+
+function renderWishlist() {
+    var wishlist = Store.getWishlist();
+    var panel = document.getElementById('wishlist-panel');
+    var subtitle = document.getElementById('wishlist-subtitle');
+
+    subtitle.textContent = wishlist.length + ' ' + (wishlist.length === 1 ? 'item salvo' : 'itens salvos');
+
+    if (!wishlist.length) {
+        panel.innerHTML = '<div class="text-center py-6"><span class="material-symbols-outlined text-4xl text-text-muted/20 mb-2">favorite_border</span><p class="text-xs text-text-muted">Nenhum item na lista de desejos</p><a href="loja.html" class="inline-block mt-3 text-xs font-bold text-primary hover:underline">Explorar loja</a></div>';
+        return;
+    }
+
+    var html = '';
+    wishlist.forEach(function(p) {
+        html += '<div class="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-surface-dark border border-primary/5 card-shadow">';
+        html += '<div class="h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg bg-accent-rose/20">';
+        html += '<img alt="' + p.name + '" class="h-full w-full object-cover" src="' + p.image + '"/></div>';
+        html += '<div class="flex-1 min-w-0">';
+        html += '<h4 class="text-sm font-bold text-text-main dark:text-white truncate">' + p.name + '</h4>';
+        html += '<p class="text-[11px] text-text-muted">' + p.material + '</p>';
+        html += '<span class="text-sm font-extrabold text-primary">€ ' + p.price.toFixed(2) + '</span></div>';
+        html += '<div class="flex flex-col gap-2 items-center">';
+        html += '<button onclick="addToCart(' + p.id + ')" class="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary hover:text-white transition-colors">';
+        html += '<span class="material-symbols-outlined !text-[18px]">add_shopping_cart</span></button>';
+        html += '<button onclick="removeWishItem(' + p.id + ')" class="h-8 w-8 rounded-full bg-red-50 text-red-400 flex items-center justify-center hover:bg-red-100 transition-colors">';
+        html += '<span class="material-symbols-outlined !text-[18px]">delete</span></button>';
+        html += '</div></div>';
+    });
+    panel.innerHTML = html;
+}
+
+function removeWishItem(productId) {
+    Store.toggleWishlist(productId);
+    showToast('Removido dos favoritos', 'info');
+    renderWishlist();
+}
+
+function scrollToOrders() {
+    setTimeout(function() {
+        var el = document.getElementById('orders-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+}
+
+function handleLogout() {
+    Store.logout();
+    showToast('Logout realizado!', 'info');
+    setTimeout(function() { window.location.href = 'index.html'; }, 600);
+}
+</script>
+</body>
+</html>

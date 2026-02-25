@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Loja - Crochê & Arte</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: { extend: { colors: { "primary":"#e64c73","sage":"#8ba88e","sage-light":"#f1f5f2","background-light":"#f8f6f6","background-dark":"#211115","surface-light":"#ffffff","surface-dark":"#2d1b20","text-main":"#171113","text-muted":"#87646d","accent-rose":"#fce7ea","accent-mint":"#e6f5f0","accent-cream":"#fff9e6","accent-grey":"#e5e7eb","accent-blue":"#f0f4f9" }, fontFamily:{"display":["Plus Jakarta Sans","sans-serif"]}, borderRadius:{"DEFAULT":"0.5rem","lg":"1rem","xl":"1.5rem","full":"9999px"} } } }
+</script>
+<style>
+    body{font-family:'Plus Jakarta Sans',sans-serif;min-height:100dvh}.hide-scrollbar::-webkit-scrollbar{display:none}.hide-scrollbar{-ms-overflow-style:none;scrollbar-width:none}.pb-safe-area{padding-bottom:env(safe-area-inset-bottom,20px)}
+    .toast{position:fixed;top:80px;right:20px;z-index:9999;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;transform:translateX(120%);transition:transform .3s ease;max-width:320px}.toast.show{transform:translateX(0)}.toast-success{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}.toast-error{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}.toast-info{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
+</style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text-main dark:text-slate-100 flex flex-col font-display antialiased selection:bg-primary selection:text-white">
+<div id="toast-container"></div>
+
+<div class="sticky top-0 z-50 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-md border-b border-primary/5">
+    <header class="px-4 py-3 flex items-center justify-between">
+        <a href="index.html" class="text-text-main dark:text-white"><span class="material-symbols-outlined !text-[26px]">arrow_back_ios_new</span></a>
+        <div class="flex flex-col items-center"><h1 class="text-base font-bold tracking-tight text-text-main dark:text-white">a ʞ i ʞ</h1></div>
+        <a href="carrinho.html" class="relative text-text-main dark:text-white">
+            <span class="material-symbols-outlined !text-[26px]">shopping_bag</span>
+            <span class="cart-badge absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-white shadow-sm hidden">0</span>
+        </a>
+    </header>
+    <div id="category-tabs" class="px-4 pb-3 flex items-center gap-2 overflow-x-auto hide-scrollbar"></div>
+</div>
+
+<main class="flex-1 px-4 py-4 mb-[80px]">
+    <div class="mb-4 flex items-center justify-between">
+        <span id="product-count" class="text-[11px] font-bold uppercase tracking-wider text-text-muted opacity-70"></span>
+        <div class="relative">
+            <select id="sort-select" onchange="applySort()" class="appearance-none bg-transparent text-[11px] font-bold text-primary cursor-pointer pr-5 border-none focus:ring-0">
+                <option value="recent">Mais Recentes</option>
+                <option value="price_asc">Menor Preço</option>
+                <option value="price_desc">Maior Preço</option>
+                <option value="name">Nome A-Z</option>
+            </select>
+        </div>
+    </div>
+    <div id="products-grid" class="grid grid-cols-2 gap-3"></div>
+    <div id="empty-state" class="hidden flex flex-col items-center justify-center py-20 text-center">
+        <span class="material-symbols-outlined text-6xl text-text-muted/30 mb-4">search_off</span>
+        <h3 class="text-lg font-bold text-text-main dark:text-white mb-2">Nenhum produto encontrado</h3>
+        <p class="text-sm text-text-muted">Tente outra categoria ou volte mais tarde.</p>
+    </div>
+</main>
+
+<nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-50 border-t border-primary/10 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-md pb-safe-area shadow-[0_-5px_20px_rgba(0,0,0,0.03)]"></nav>
+
+<script src="js/store.js"></script>
+<script>
+var currentCategory = null;
+var currentSort = 'recent';
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Read URL params
+    var params = new URLSearchParams(window.location.search);
+    currentCategory = params.get('category') || null;
+    currentSort = params.get('sort') || 'recent';
+    document.getElementById('sort-select').value = currentSort;
+
+    renderNav('shop');
+    updateCartBadge(Store.getCartCount());
+    renderCategories();
+    renderProducts();
+});
+
+function renderCategories() {
+    var categories = Store.getCategories();
+    var tabs = document.getElementById('category-tabs');
+    var html = '<a href="loja.html" class="px-4 py-1.5 ' + (!currentCategory ? 'bg-primary text-white' : 'bg-white text-text-muted border border-gray-100') + ' rounded-full text-xs font-bold whitespace-nowrap">Todos</a>';
+    categories.forEach(function(cat) {
+        html += '<a href="loja.html?category=' + cat.slug + (currentSort !== 'recent' ? '&sort=' + currentSort : '') + '" class="px-4 py-1.5 ' + (currentCategory === cat.slug ? 'bg-primary text-white' : 'bg-white text-text-muted border border-gray-100') + ' rounded-full text-xs font-medium whitespace-nowrap">' + cat.name + '</a>';
+    });
+    tabs.innerHTML = html;
+}
+
+function renderProducts() {
+    var products = Store.getFilteredProducts(currentCategory, currentSort);
+    document.getElementById('product-count').textContent = products.length + ' Produtos Encontrados';
+    var grid = document.getElementById('products-grid');
+    var empty = document.getElementById('empty-state');
+
+    if (!products.length) { grid.classList.add('hidden'); empty.classList.remove('hidden'); return; }
+    grid.classList.remove('hidden'); empty.classList.add('hidden');
+
+    var html = '';
+    products.forEach(function(p) {
+        var inWish = Store.isInWishlist(p.id);
+        html += '<div class="flex flex-col bg-surface-light dark:bg-surface-dark rounded-xl overflow-hidden shadow-sm border border-black/5">';
+        html += '<div class="relative aspect-square">';
+        html += '<img alt="' + p.name + '" class="h-full w-full object-cover ' + (p.id===6?'object-[30%_center]':'object-center') + '" src="' + p.image + '"/>';
+        html += '<button onclick="toggleWishlistBtn(' + p.id + ', this)" class="absolute right-2 top-2 h-7 w-7 rounded-full bg-white/90 dark:bg-black/30 backdrop-blur-sm flex items-center justify-center text-text-muted dark:text-white ' + (inWish?'text-primary':'') + '">';
+        html += '<span class="material-symbols-outlined !text-[18px]" ' + (inWish?'style="font-variation-settings: \'FILL\' 1;"':'') + '>favorite</span></button></div>';
+        html += '<div class="p-3"><h3 class="text-xs font-bold text-text-main dark:text-white line-clamp-1">' + p.name + '</h3>';
+        html += '<p class="text-[10px] text-text-muted dark:text-slate-400 mb-2">' + p.material + '</p>';
+        html += '<div class="flex items-center justify-between mt-auto">';
+        html += '<span class="text-sm font-extrabold text-text-main dark:text-white">' + p.price.toFixed(2) + '€</span>';
+        html += '<button onclick="addToCart(' + p.id + ')" class="h-7 w-7 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary hover:text-white transition-colors"><span class="material-symbols-outlined !text-[18px]">add</span></button>';
+        html += '</div></div></div>';
+    });
+    grid.innerHTML = html;
+}
+
+function applySort() {
+    currentSort = document.getElementById('sort-select').value;
+    var url = 'loja.html';
+    var params = [];
+    if (currentCategory) params.push('category=' + currentCategory);
+    if (currentSort !== 'recent') params.push('sort=' + currentSort);
+    if (params.length) url += '?' + params.join('&');
+    window.location.href = url;
+}
+</script>
+</body>
+</html>
